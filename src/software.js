@@ -8,7 +8,7 @@ export const softwareList = [
     name: 'Leaf',
     icon: leafIcon,
     summary: '本地离线划线翻译。选中英文或中文，在阅读时直接查看译文。',
-    platform: 'Windows',
+    platform: 'Windows · macOS',
     status: '持续开发中',
     storyHeading: '为什么做 Leaf',
     story: [
