@@ -136,7 +136,9 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
     <!-- 首屏主图、网站大标题和两个跳转按钮。换首屏图片时，改 img 的 src。 -->
     <section ref="hero" class="hero" aria-labelledby="hero-title">
       <div class="hero-art" aria-hidden="true">
-        <img class="hero-image" src="../assets/orbit.jpg" width="1536" height="1024" alt="" fetchpriority="high">
+        <div class="hero-opening">
+          <img class="hero-image" src="../assets/orbit.jpg" width="1536" height="1024" alt="" fetchpriority="high">
+        </div>
       </div>
       <div class="hero-inner shell">
         <div class="hero-copy">
