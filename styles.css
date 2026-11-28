@@ -1,0 +1,383 @@
+/* 全站通用设置。--blue 控制主按钮颜色，--gutter 控制页面两侧留白，--sans 依次列出可用字体。 */
+:root {
+  color-scheme: light;
+  --ink: #141722;
+  --muted: #555d70;
+  --night: #080a10;
+  --paper: #f5f6fa;
+  --blue: #284af3;
+  --blue-hover: #1c39d3;
+  --line: #dce0eb;
+  --white: #fff;
+  --header: 64px;
+  --gutter: clamp(24px, 5.15vw, 86px);
+  --curve: cubic-bezier(.22, 1, .36, 1);
+  --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--night);
+  font-synthesis: none;
+}
+
+/* 基础样式。统一浏览器默认间距，滚动到锚点时给顶部导航留出空间。 */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header); }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #7191ff; outline-offset: 5px; }
+
+/* 内容容器。页面再宽，主要内容也会居中并限制在 1280px 以内。 */
+.shell { width: min(100% - var(--gutter) * 2, 1280px); margin-inline: auto; }
+
+/* 键盘用户按 Tab 时可以看到跳到正文的链接。 */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 20;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--white);
+  transform: translateY(-150%);
+}
+.skip-link:focus { transform: none; }
+
+/* 顶部导航。sticky 让导航随页面滚动时贴在顶部。 */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(8, 10, 16, .91);
+  color: #f4f5fb;
+  border-bottom: 1px solid rgba(221, 228, 255, .13);
+  backdrop-filter: blur(18px);
+}
+.site-nav {
+  min-height: calc(var(--header) - 1px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+}
+.wordmark, .footer-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+/* 站点标记用两个倾斜的椭圆描边绘制。 */
+.brand-mark { width: 24px; height: 24px; display: inline-block; position: relative; color: #91a6ff; }
+.brand-mark::before, .brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 6px 1px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transform: rotate(-47deg);
+}
+.brand-mark::after { transform: rotate(41deg); opacity: .68; }
+.site-nav nav { display: flex; align-items: center; gap: clamp(23px, 4.3vw, 58px); }
+.site-nav nav a, .nav-action {
+  font-size: 13px;
+  color: #c1c6d3;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+.site-nav nav a { padding-block: 12px; }
+.site-nav nav a:hover, .site-nav nav a[aria-current], .nav-action:hover { color: var(--white); }
+.nav-action {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 13px 8px;
+  border: 1px solid #373c4b;
+  border-radius: 999px;
+}
+/* 通用箭头。横线和箭头尖由伪元素绘制，旋转后可朝上或朝下。 */
+.icon-arrow {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 12px;
+}
+.icon-arrow::before, .icon-arrow::after { content: ""; position: absolute; }
+.icon-arrow::before { top: 5px; left: 0; width: 13px; border-top: 1.5px solid currentColor; }
+.icon-arrow::after { width: 7px; height: 7px; right: 1px; top: 2.4px; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); }
+.icon-down { transform: rotate(90deg); }
+.icon-up { transform: rotate(-90deg); }
+
+/* 首页首屏。useScrollMotion.js 把滚动进度写入 --hero-progress，图片和文字按各自幅度移动。 */
+.hero {
+  --hero-progress: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #060910;
+  color: var(--white);
+  min-height: clamp(570px, calc(88svh - var(--header)), 790px);
+  display: grid;
+  align-items: center;
+}
+.hero-art { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+/* 在首屏图片上叠加渐变，让左侧标题和按钮更清晰。 */
+.hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #060910 0%, rgba(6, 9, 16, .96) 15%, rgba(6, 9, 16, .63) 31%, transparent 56%), linear-gradient(0deg, rgba(6, 9, 16, .67), transparent 13%);
+}
+.hero-image {
+  width: min(100%, 1580px);
+  height: 100%;
+  position: absolute;
+  top: 0;
+  right: max(0px, (100vw - 1780px) / 2);
+  object-fit: contain;
+  object-position: right center;
+  transform-origin: 73% 49%;
+  transform: translateY(calc(var(--hero-progress) * 46px)) scale(calc(1 + var(--hero-progress) * .1));
+}
+.hero-inner { padding-block: 68px 92px; }
+.hero-copy { transform: translateY(calc(var(--hero-progress) * -26px)); }
+.hero-kicker { color: #a8b8ff; font-size: 12px; font-weight: 700; letter-spacing: .23em; margin-bottom: 19px; }
+.hero h1 { font-size: clamp(58px, 6.25vw, 104px); font-weight: 700; letter-spacing: -.07em; line-height: 1.08; }
+.hero-summary { margin-top: 23px; color: #c6ccda; font-size: clamp(16px, 1.49vw, 22px); line-height: 1.65; }
+.hero-actions { display: flex; align-items: center; gap: 25px; margin-top: 34px; flex-wrap: wrap; }
+/* 通用胶囊按钮。padding 改按钮内部留白，min-height 改最小点击高度。 */
+.button {
+  min-height: 47px;
+  padding: 11px 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background .2s ease, transform .3s var(--curve);
+}
+.button-primary { background: var(--blue); color: var(--white); }
+.button-primary:hover { background: var(--blue-hover); }
+.button-primary:active { transform: scale(.98); }
+.button-primary[aria-disabled="true"] { background: #4759ab; cursor: wait; }
+/* 咨询按钮处于等待状态时，显示旋转的小圆环。 */
+#dialog-action[aria-disabled="true"]::after {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid #ffffff70;
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: wait-spin .7s linear infinite;
+}
+@keyframes wait-spin { to { transform: rotate(360deg); } }
+.hero-secondary { display: inline-flex; align-items: center; gap: 10px; padding-block: 10px; color: #e3e8f6; font-size: 14px; }
+.hero-secondary .icon-arrow, .plan-button .icon-arrow { transition: transform .3s var(--curve); }
+.hero-secondary:hover .icon-arrow, .plan-button:hover .icon-arrow { transform: translateX(3px); }
+
+/* 正文区块共用标题字号和上下留白。clamp 的三个值依次是最小值、随屏幕变化的值和最大值。 */
+.section-space { padding-block: clamp(72px, 8.6vw, 132px); }
+.works { background: var(--paper); }
+.section-heading { margin-bottom: clamp(30px, 4vw, 54px); }
+.section-heading h2 { font-size: clamp(36px, 5.25vw, 74px); font-weight: 700; letter-spacing: -.064em; line-height: 1.12; }
+.section-heading p { margin-top: 16px; font-size: clamp(15px, 1.45vw, 19px); color: var(--muted); line-height: 1.7; }
+
+/* 精选作品状态卡。调整高度、内边距或渐变，可以改变占位区的外观。 */
+.work-placeholder {
+  display: flex;
+  align-items: center;
+  min-height: clamp(112px, 15vw, 172px);
+  padding: clamp(24px, 4vw, 52px);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  background: radial-gradient(ellipse at top right, #f0ebfb, transparent 72%), var(--white);
+}
+.work-placeholder p {
+  color: #302947;
+  font-size: clamp(21px, 2.45vw, 32px);
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+/* GPT 服务区。价格数字在 src/App.vue 的 plans 中修改，此处控制卡片颜色、布局和价格字号。 */
+.services { background: var(--white); }
+.plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+.plan-card {
+  --card-color: #edf2ff;
+  --card-ink: #151d43;
+  --card-muted: #485376;
+  --orbit: #a6b6f8;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  min-height: 286px;
+  padding: clamp(21px, 3vw, 37px);
+  border-radius: 23px;
+  background: var(--card-color);
+  color: var(--card-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* Go 使用默认配色，Plus 和 Pro 在这里覆盖卡片颜色。 */
+.plan-plus { --card-color: #263fdb; --card-ink: #fff; --card-muted: #e1e7ff; --orbit: #748afe; --reveal-delay: 70ms; }
+.plan-pro { --card-color: #11182a; --card-ink: #fff; --card-muted: #c1cbe6; --orbit: #52649a; --reveal-delay: 140ms; }
+.plan-brand { color: var(--card-muted); font-size: 14px; font-weight: 630; }
+.plan-card h3 { margin-block: 7px 10px; font-size: clamp(44px, 6vw, 78px); font-weight: 650; line-height: .98; letter-spacing: -.076em; }
+.plan-price {
+  margin-bottom: 20px;
+  color: var(--card-ink);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.plan-orbit { position: absolute; right: -28%; top: 16%; width: 79%; aspect-ratio: 1; z-index: -1; transform: rotate(-40deg); pointer-events: none; }
+.plan-orbit::before, .plan-orbit::after { content: ""; position: absolute; inset: 25% 0; border: 1px solid var(--orbit); border-radius: 50%; }
+.plan-orbit::after { transform: rotate(28deg) scale(1.14); opacity: .55; }
+.plan-button { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 13px; margin-top: auto; background: var(--white); color: #1f317b; border: 1px solid #e3e9fb; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; transition: background .2s ease; }
+.plan-button:hover { background: #eaf0ff; }
+
+/* 微信联系卡。白底叠一层淡紫光，微信号和复制按钮是视觉重点。 */
+.contact-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: clamp(18px, 2vw, 28px);
+  padding: clamp(23px, 3vw, 38px);
+  border: 1px solid #e2ddec;
+  border-radius: 23px;
+  background: radial-gradient(ellipse at 100% 0%, #ede5ff, #f8f4ff 37%, transparent 72%), var(--white);
+  box-shadow: 0 10px 28px #29234b0c, 0 2px 4px #29234b06;
+}
+.service-note { display: grid; gap: 6px; min-width: 0; color: #59536b; font-size: 14px; line-height: 1.5; }
+.contact-handle { display: block; color: #6239ca; font-size: clamp(30px, 3.5vw, 46px); font-weight: 690; line-height: 1.08; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.contact-id { user-select: all; }
+.contact-quote { color: #7a65a9; font-size: .68em; vertical-align: .09em; }
+
+/* 复制按钮的背景从蓝色过渡到紫色，两个描边小方框组成复制图标。 */
+.contact-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 10px;
+  min-width: 142px;
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid #5137c9;
+  border-radius: 999px;
+  background: linear-gradient(105deg, #2646ce, #5641da 50%, #7639d6);
+  color: var(--white);
+  box-shadow: 0 5px 14px #583ccc30, inset 0 1px 0 #ffffff26;
+  font-size: 14px;
+  font-weight: 650;
+  transition: filter .2s ease;
+}
+.contact-copy:hover { filter: brightness(1.1); }
+.copy-icon { position: relative; width: 16px; height: 16px; flex: 0 0 16px; }
+.copy-icon::before, .copy-icon::after { content: ""; position: absolute; width: 10px; height: 11px; border: 1px solid currentColor; border-radius: 2px; }
+.copy-icon::before { top: 1px; left: 2px; border-right: 0; border-bottom: 0; }
+.copy-icon::after { top: 4px; left: 5px; }
+
+/* 页脚左侧显示站点名称，右侧保留返回顶部链接。 */
+.site-footer { border-top: 1px solid #202532; color: #e8ebf5; background: var(--night); }
+.footer-inner { min-height: 99px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.footer-inner a { display: inline-flex; align-items: center; gap: 10px; color: #bcc4d8; padding-block: 10px; font-size: 13px; }
+.footer-inner a:hover { color: var(--white); }
+
+/* 作品和方案共用的详情弹窗。max-height 确保小屏幕也能滚动阅读弹窗内容。 */
+.detail-dialog {
+  width: min(calc(100% - 32px), 520px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid #e7e9f1;
+  border-radius: 26px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 30px 120px #050b3c58;
+}
+.detail-dialog[open] { animation: dialog-in .34s var(--curve) both; }
+/* 弹窗打开时给页面加半透明遮罩，并暂停背景页面滚动。 */
+.detail-dialog::backdrop { background: #0508199c; backdrop-filter: blur(5px); }
+body:has(.detail-dialog[open]) { overflow: hidden; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(.975); } to { opacity: 1; transform: none; } }
+.dialog-body { position: relative; padding: clamp(27px, 6.5vw, 44px); }
+.dialog-close { display: grid; place-items: center; position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: #edf0f7; }
+.dialog-close:hover { background: #e1e6f3; }
+.dialog-close span { position: relative; width: 15px; height: 15px; }
+.dialog-close span::before, .dialog-close span::after { content: ""; position: absolute; width: 15px; height: 1.5px; left: 0; top: 7px; background: currentColor; transform: rotate(45deg); }
+.dialog-close span::after { transform: rotate(-45deg); }
+.dialog-label { color: #334dc1; font-size: 13px; font-weight: 680; padding-right: 32px; }
+.dialog-body h2 { margin-top: 9px; font-size: clamp(30px, 7.5vw, 45px); line-height: 1.13; letter-spacing: -.045em; }
+.dialog-price {
+  margin-top: 10px;
+  color: var(--blue);
+  font-size: clamp(20px, 4.5vw, 26px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.dialog-copy { margin-top: 17px; color: var(--muted); font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
+.dialog-controls:has(button:not([hidden])) { margin-top: 25px; }
+.dialog-status { color: #384564; font-size: 14px; line-height: 1.6; margin-top: 14px; }
+.dialog-status:empty { margin: 0; }
+
+/* 滚动入场动画。元素进入视野后会加上 is-visible，透明度和位移逐步恢复。 */
+html.has-reveal [data-reveal] {
+  transition: opacity .65s var(--curve), transform .85s var(--curve);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.has-reveal [data-reveal]:not(.is-visible):not(:focus-within) { opacity: 0; transform: translateY(24px); }
+
+/* 平板及窄窗口。调整首屏图片裁切和方案卡片高度。 */
+@media (max-width: 800px) {
+  .hero { min-height: 580px; }
+  .hero-image { object-fit: cover; object-position: 63% center; opacity: .89; }
+  .hero-art::after { background: linear-gradient(90deg, #060910 0%, rgba(6, 9, 16, .8) 30%, rgba(6, 9, 16, .12) 80%), linear-gradient(0deg, #060910, transparent 16%); }
+  .plan-card { min-height: 248px; }
+}
+
+/* 手机布局。屏幕宽度在 620px 及以下时，作品和方案改成一列，导航也相应缩小。 */
+@media (max-width: 620px) {
+  :root { --header: 58px; }
+  .site-nav { grid-template-columns: 1fr auto; gap: 12px; }
+  .site-nav nav { gap: 24px; }
+  .nav-action { display: none; }
+  .wordmark { gap: 8px; font-size: 14px; }
+  .hero { min-height: clamp(625px, 86svh, 775px); align-items: start; }
+  .hero-inner { padding-top: clamp(56px, 10.2svh, 91px); padding-bottom: 0; }
+  .hero-kicker { margin-bottom: 15px; font-size: 11px; }
+  .hero h1 { font-size: clamp(43px, 11vw, 64px); }
+  .hero-summary { margin-top: 16px; }
+  .hero-actions { margin-top: 25px; gap: 20px; }
+  .hero-art { top: 38%; }
+  .hero-image { object-fit: cover; object-position: 78% center; opacity: 1; }
+  .hero-art::after { background: linear-gradient(180deg, #060910 0%, transparent 27%, transparent 91%, #060910 100%); }
+  .plan-grid { grid-template-columns: minmax(0, 1fr); }
+  .plan-card { min-height: 230px; padding: 25px; }
+  .plan-card h3 { font-size: 55px; }
+  .plan-price { margin-bottom: 16px; }
+  .contact-card { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .plan-orbit { right: -16%; top: -15%; width: 65%; }
+  .plan-plus, .plan-pro { --reveal-delay: 0ms; }
+}
+
+/* 用户在系统中开启减少动态效果时，页面直接显示内容，省去滚动和过渡动画。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  .hero-image, .hero-copy { transform: none; }
+  html.has-reveal [data-reveal]:not(.is-visible) { opacity: 1; transform: none; }
+}
