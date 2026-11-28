@@ -192,22 +192,35 @@ img { display: block; max-width: 100%; }
 .section-heading h2 { font-size: clamp(36px, 5.25vw, 74px); font-weight: 700; letter-spacing: -.064em; line-height: 1.12; }
 .section-heading p { margin-top: 16px; font-size: clamp(15px, 1.45vw, 19px); color: var(--muted); line-height: 1.7; }
 
-/* 精选作品状态卡。调整高度、内边距或渐变，可以改变占位区的外观。 */
-.work-placeholder {
+/* 精选作品入口。调整高度、内边距或渐变，可以改变这张导航卡片的外观。 */
+.work-entry {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   min-height: clamp(112px, 15vw, 172px);
   padding: clamp(24px, 4vw, 52px);
   border: 1px solid var(--line);
   border-radius: 23px;
   background: radial-gradient(ellipse at top right, #f0ebfb, transparent 72%), var(--white);
-}
-.work-placeholder p {
   color: #302947;
   font-size: clamp(21px, 2.45vw, 32px);
   font-weight: 650;
   line-height: 1.4;
 }
+.work-entry-arrow {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #dcd2f1;
+  border-radius: 50%;
+  color: #50399a;
+  background: #fbf9ff;
+  transition: background .2s ease, transform .2s ease;
+}
+.work-entry:hover .work-entry-arrow { transform: translateX(3px); background: #eee7fc; }
 
 /* GPT 服务区。价格数字在 src/App.vue 的 plans 中修改，此处控制卡片颜色、布局和价格字号。 */
 .services { background: var(--white); }
@@ -295,8 +308,9 @@ img { display: block; max-width: 100%; }
 /* 页脚左侧显示站点名称，右侧保留返回顶部链接。 */
 .site-footer { border-top: 1px solid #202532; color: #e8ebf5; background: var(--night); }
 .footer-inner { min-height: 99px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.footer-inner a { display: inline-flex; align-items: center; gap: 10px; color: #bcc4d8; padding-block: 10px; font-size: 13px; }
-.footer-inner a:hover { color: var(--white); }
+.footer-inner a, .footer-top { display: inline-flex; align-items: center; gap: 10px; color: #bcc4d8; padding-block: 10px; font-size: 13px; }
+.footer-top { border: 0; padding-inline: 0; background: transparent; }
+.footer-inner a:hover, .footer-top:hover { color: var(--white); }
 
 /* 作品和方案共用的详情弹窗。max-height 确保小屏幕也能滚动阅读弹窗内容。 */
 .detail-dialog {

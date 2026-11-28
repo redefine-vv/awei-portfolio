@@ -1,6 +1,9 @@
 <script setup>
 // 这里是页面的数据和交互。下面的 <template> 决定页面各部分怎么排列。
 import { nextTick, onBeforeUnmount, ref } from 'vue';
+import SoftwarePages from './SoftwarePages.vue';
+import { softwareList } from './software.js';
+import { usePortfolioNavigation } from './usePortfolioNavigation.js';
 import { useScrollMotion } from './useScrollMotion.js';
 
 // 改价只要修改对应方案的 price，卡片和详情弹窗会一起更新。
@@ -31,6 +34,17 @@ const consultationStage = ref('idle');
 let dialogTrigger;
 let consultationTimer;
 let pressedBackdrop = false;
+
+// 首页、软件目录和详情共用导航。首页的「作品」「服务」仍使用页面锚点。
+const route = usePortfolioNavigation(softwareList);
+
+function focusMain() {
+  document.getElementById('main-content')?.focus();
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0 });
+}
 
 // 首屏和卡片的入场动画在 useScrollMotion.js 里控制。
 useScrollMotion(hero, main);
@@ -103,7 +117,7 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
 
 <template>
   <!-- 顶部导航。href 里的 #works 和 #services 对应下方两个版块的 id。 -->
-  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <a class="skip-link" href="#main-content" @click.prevent="focusMain">跳到主要内容</a>
   <header class="site-header">
     <div class="site-nav shell">
       <a class="wordmark" href="#top" aria-label="阿伟作品集，回到首页">
@@ -111,14 +125,14 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
         <span>阿伟作品集</span>
       </a>
       <nav aria-label="主导航">
-        <a href="#works">作品</a>
+        <a :href="route.page === 'home' ? '#works' : '#/software'" :aria-current="route.page === 'software' ? 'page' : undefined">作品</a>
         <a href="#services">服务</a>
       </nav>
       <a class="nav-action" href="#services">查看方案 <span class="icon-arrow" aria-hidden="true"></span></a>
     </div>
   </header>
 
-  <main id="main-content" ref="main">
+  <main v-show="route.page === 'home'" :id="route.page === 'home' ? 'main-content' : undefined" ref="main" tabindex="-1">
     <!-- 首屏主图、网站大标题和两个跳转按钮。换首屏图片时，改 img 的 src。 -->
     <section ref="hero" class="hero" aria-labelledby="hero-title">
       <div class="hero-art" aria-hidden="true">
@@ -130,22 +144,23 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
           <h1 id="hero-title">阿伟作品集</h1>
           <p class="hero-summary">视觉设计、网页交互与数字服务。</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#works">查看作品进度 <span class="icon-arrow icon-down" aria-hidden="true"></span></a>
+            <a class="button button-primary" href="#works">查看作品 <span class="icon-arrow icon-down" aria-hidden="true"></span></a>
             <a class="hero-secondary" href="#services">查看服务 <span class="icon-arrow" aria-hidden="true"></span></a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 精选作品区。作品开发完成后，可以把下面的状态卡替换成作品列表。 -->
+    <!-- 精选作品区。这里是软件目录的入口，软件内容统一在 software.js 里维护。 -->
     <section id="works" class="works section-space" aria-labelledby="works-title">
       <div class="shell">
         <header class="section-heading" data-reveal>
           <h2 id="works-title">精选作品</h2>
         </header>
-        <div class="work-placeholder" data-reveal>
-          <p>等待后续开发</p>
-        </div>
+        <a class="work-entry" href="#/software" data-reveal>
+          <span>我开发的软件</span>
+          <span class="work-entry-arrow" aria-hidden="true"><span class="icon-arrow"></span></span>
+        </a>
       </div>
     </section>
 
@@ -179,11 +194,14 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
     </section>
   </main>
 
+  <SoftwarePages v-if="route.page !== 'home'" :software="route.software" />
+
   <!-- 页脚和返回顶部按钮。#top 指向 index.html 中的 body。 -->
   <footer class="site-footer">
     <div class="shell footer-inner">
       <span class="footer-name"><span class="brand-mark" aria-hidden="true"></span>阿伟作品集</span>
-      <a href="#top">返回顶部 <span class="icon-arrow icon-up" aria-hidden="true"></span></a>
+      <a v-if="route.page === 'home'" href="#top">返回顶部 <span class="icon-arrow icon-up" aria-hidden="true"></span></a>
+      <button v-else class="footer-top" type="button" @click="scrollToTop">返回顶部 <span class="icon-arrow icon-up" aria-hidden="true"></span></button>
     </div>
   </footer>
 
