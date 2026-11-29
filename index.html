@@ -5,13 +5,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080a10">
-  <!-- 在这里修改浏览器标签标题和供搜索结果读取的网页简介。 -->
-  <meta name="description" content="阿伟的个人作品集，展示视觉设计、网页交互与 GPT 代充服务。">
+  <!-- 站点图标、正式地址，以及搜索引擎可读取的首页简介。 -->
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="canonical" href="https://redefine-vv.github.io/awei-portfolio/">
+  <meta name="description" content="阿伟作品集，收录阿伟开发的独立软件、视觉设计与网页交互。了解 Leaf 本地离线划线翻译工具、开发来历和技术原理。">
   <title>阿伟作品集</title>
+  <style>
+    /* Vue 启动前先显示站点标题与简介。 */
+    .homepage-summary { padding: clamp(40px, 10vw, 140px) max(24px, 5vw); background: #080a10; color: #fff; }
+    .homepage-summary h1 { margin-bottom: .4em; font: 700 clamp(30px, 6vw, 72px) / 1.15 system-ui, sans-serif; }
+    .homepage-summary p { font: 400 17px / 1.65 system-ui, sans-serif; }
+  </style>
 </head>
 <body id="top">
   <!-- main.js 会把 App.vue 的页面内容放进这个容器，页面正文在 App.vue 里修改。 -->
-  <div id="app"></div>
+  <div id="app">
+    <main class="homepage-summary">
+      <h1>阿伟作品集</h1>
+      <p>阿伟的个人作品集，展示视觉设计、网页交互与独立软件。Leaf 是一款支持 Windows 和 macOS 的本地离线划线翻译工具。</p>
+    </main>
+  </div>
   <noscript>请启用 JavaScript 以查看阿伟作品集。</noscript>
   <!-- 网页从这里加载 Vue 的启动文件。 -->
   <script type="module" src="/src/main.js"></script>
