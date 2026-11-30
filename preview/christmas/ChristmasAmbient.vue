@@ -1,10 +1,22 @@
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import artworkUrl from './christmas-night.webp';
 
 const props = defineProps({ reducedMotion: Boolean });
 const canvas = ref(null);
 const renderer = ref('loading');
+const inView = ref(false);
+const documentVisible = ref(false);
+const playing = computed(() => inView.value && documentVisible.value && !props.reducedMotion);
+
+// 设置动效在原图里的覆盖范围。画布只放在这一区域，着色器仍沿用完整原图的坐标。
+const effectBounds = { left: .371, top: .038, width: .548, height: .912 };
+const canvasPosition = {
+  left: `${effectBounds.left * 100}%`,
+  top: `${effectBounds.top * 100}%`,
+  width: `${effectBounds.width * 100}%`,
+  height: `${effectBounds.height * 100}%`,
+};
 
 // 设备无法使用 WebGL 时，从同一张插画取局部图块。中心和范围均为相对原图的百分比。
 const fallbackActors = [
@@ -22,7 +34,9 @@ const vertexSource = `
 
   void main() {
     gl_Position = vec4(position, 0.0, 1.0);
-    artworkUv = vec2(position.x, -position.y) * 0.5 + 0.5;
+    vec2 regionUv = vec2(position.x, -position.y) * 0.5 + 0.5;
+    artworkUv = vec2(${effectBounds.left}, ${effectBounds.top})
+      + regionUv * vec2(${effectBounds.width}, ${effectBounds.height});
   }
 `;
 
@@ -178,6 +192,7 @@ let texture;
 let vertices;
 let timeUniform;
 let resizeObserver;
+let viewportObserver;
 let frameId;
 let lastFrame = 0;
 let lastDraw = 0;
@@ -198,11 +213,19 @@ function compileShader(type, source) {
 }
 
 function resizeCanvas() {
-  const { width, height } = canvas.value.getBoundingClientRect();
-  const density = Math.min(window.devicePixelRatio || 1, 1.5, 1540 / width);
-  canvas.value.width = Math.max(1, Math.round(width * density));
-  canvas.value.height = Math.max(1, Math.round(height * density));
-  gl.viewport(0, 0, canvas.value.width, canvas.value.height);
+  if (!playing.value) return;
+  const layer = canvas.value;
+  const { width, height } = layer.getBoundingClientRect();
+  if (width < 1 || height < 1) return;
+
+  // 小屏用 1 倍像素密度。窗口尺寸未变时复用画布，省去重新分配显存。
+  const density = Math.min(window.devicePixelRatio || 1, width < 430 ? 1 : 1.25, 850 / width);
+  const rasterWidth = Math.round(width * density);
+  const rasterHeight = Math.round(height * density);
+  if (layer.width === rasterWidth && layer.height === rasterHeight) return;
+  layer.width = rasterWidth;
+  layer.height = rasterHeight;
+  gl.viewport(0, 0, rasterWidth, rasterHeight);
 }
 
 function draw(now) {
@@ -226,11 +249,19 @@ function stopPlayback() {
 }
 
 function syncPlayback() {
-  if (renderer.value !== 'webgl') return;
-  if (props.reducedMotion) {
+  if (!playing.value) {
     stopPlayback();
-    gl.clear(gl.COLOR_BUFFER_BIT);
-  } else if (frameId === undefined) {
+    return;
+  }
+
+  if (renderer.value === 'loading') {
+    if (image?.naturalWidth) initialize();
+    else if (!image) loadArtwork();
+    return;
+  }
+
+  if (renderer.value === 'webgl' && frameId === undefined) {
+    resizeCanvas();
     frameId = requestAnimationFrame(draw);
   }
 }
@@ -256,6 +287,11 @@ function onContextLost(event) {
   stopPlayback();
   releaseResources();
   renderer.value = 'fallback';
+}
+
+function onContextRestored() {
+  renderer.value = 'loading';
+  syncPlayback();
 }
 
 function onArtworkError() {
@@ -304,7 +340,6 @@ function initialize() {
     timeUniform = gl.getUniformLocation(program, 'time');
     gl.clearColor(0, 0, 0, 0);
 
-    resizeCanvas();
     resizeObserver = new ResizeObserver(resizeCanvas);
     resizeObserver.observe(canvas.value);
     renderer.value = 'webgl';
@@ -315,30 +350,58 @@ function initialize() {
   }
 }
 
-watch(() => props.reducedMotion, syncPlayback);
-
-onMounted(() => {
+function loadArtwork() {
   image = new Image();
-  image.addEventListener('load', initialize, { once: true });
+  image.addEventListener('load', syncPlayback, { once: true });
   image.addEventListener('error', onArtworkError, { once: true });
   image.src = artworkUrl;
+}
+
+function syncDocumentVisibility() {
+  documentVisible.value = document.visibilityState === 'visible';
+}
+
+watch(playing, syncPlayback);
+
+onMounted(() => {
+  // 页面隐藏或动画区域滚出视口时停掉绘制，回到视口后从当前进度播放。
+  syncDocumentVisibility();
+  document.addEventListener('visibilitychange', syncDocumentVisibility);
+
+  if ('IntersectionObserver' in window) {
+    viewportObserver = new IntersectionObserver(([entry]) => {
+      inView.value = entry.isIntersecting && entry.intersectionRatio > 0;
+    }, { threshold: [0, 0.01] });
+    viewportObserver.observe(canvas.value);
+  } else {
+    inView.value = true;
+  }
 });
 
 onUnmounted(() => {
   stopPlayback();
-  image?.removeEventListener('load', initialize);
+  viewportObserver?.disconnect();
+  document.removeEventListener('visibilitychange', syncDocumentVisibility);
+  image?.removeEventListener('load', syncPlayback);
   image?.removeEventListener('error', onArtworkError);
   releaseResources();
 });
 </script>
 
 <template>
-  <div class="christmas-ambient" :data-renderer="renderer" :data-still="reducedMotion" aria-hidden="true">
+  <div
+    class="christmas-ambient"
+    :data-renderer="renderer"
+    :data-still="reducedMotion"
+    :data-playing="playing"
+    aria-hidden="true"
+  >
     <canvas
       ref="canvas"
       class="christmas-ambient-canvas"
+      :style="canvasPosition"
       @webglcontextlost="onContextLost"
-      @webglcontextrestored="initialize"
+      @webglcontextrestored="onContextRestored"
     ></canvas>
     <!-- 还可以用渐变遮罩和 CSS 移动原图的各个局部，保留柔和边缘。 -->
     <div v-if="renderer === 'fallback' && !reducedMotion" class="ambient-fallback">
@@ -367,13 +430,19 @@ onUnmounted(() => {
 
 <style scoped>
 .christmas-ambient,
-.christmas-ambient-canvas,
 .ambient-fallback,
 .ambient-fallback-actor {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
+}
+
+.christmas-ambient-canvas {
+  position: absolute;
+  display: block;
+  max-width: none;
   pointer-events: none;
 }
 
@@ -420,6 +489,10 @@ onUnmounted(() => {
   top: 91.5%;
   width: 1%;
   animation-delay: -.24s;
+}
+
+.christmas-ambient[data-playing="false"] .ambient-fallback > * {
+  animation-play-state: paused;
 }
 
 @keyframes ambient-star {

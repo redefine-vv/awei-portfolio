@@ -12,9 +12,12 @@ const motionPreference = typeof window === 'undefined'
   : window.matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion = ref(motionPreference?.matches ?? false);
 const sceneVisual = ref(null);
+const visualInView = ref(true);
+const pageVisible = ref(true);
 const santaActive = ref(false);
 const santaAnnouncement = ref('');
 let sleighPreload;
+let visualObserver;
 
 // 读取系统动效设置。切换设置时结束这一次飞行，下次召唤按新设置播放。
 function syncMotionPreference(event) {
@@ -22,8 +25,21 @@ function syncMotionPreference(event) {
   if (santaActive.value) finishSanta();
 }
 
+function updatePageVisibility() {
+  pageVisible.value = !document.hidden;
+}
+
 onMounted(() => {
   motionPreference?.addEventListener('change', syncMotionPreference);
+  document.addEventListener('visibilitychange', updatePageVisibility);
+  updatePageVisibility();
+  // 滑过雪景后暂停飘雪，滚回画面时继续。
+  if ('IntersectionObserver' in window) {
+    visualObserver = new IntersectionObserver(([entry]) => {
+      visualInView.value = entry.isIntersecting;
+    });
+    visualObserver.observe(sceneVisual.value);
+  }
 });
 
 // 主画面加载后再低优先级预取雪橇，优先让用户看见雪夜。
@@ -36,6 +52,8 @@ function preloadSleigh() {
 
 onUnmounted(() => {
   motionPreference?.removeEventListener('change', syncMotionPreference);
+  document.removeEventListener('visibilitychange', updatePageVisibility);
+  visualObserver?.disconnect();
   sleighPreload = undefined;
 });
 
@@ -69,7 +87,7 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
     '--size': `${1.8 + depth * 1.25}px`,
     '--drift': `${(index * 29) % 89 - 44}px`,
     '--opacity': 0.34 + depth * 0.15,
-    '--blur': `${depth === 3 ? 0.9 : 0.15}px`,
+    '--flake-filter': depth === 3 ? 'blur(.7px)' : 'none',
     '--duration': `${duration}s`,
     '--delay': `${-duration * timePassed}s`,
     '--still-y': `${(index * 59 + 4) % 100}%`,
@@ -101,15 +119,16 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
     </div>
   </nav>
 
-  <main
-    :id="embedded ? 'main-content' : 'christmas'"
+  <component
+    :is="embedded ? 'section' : 'main'"
+    :id="embedded ? undefined : 'christmas'"
     class="christmas-stage"
     :class="{ 'christmas-stage--embedded': embedded }"
     :data-reduced="reducedMotion"
-    tabindex="-1"
+    :tabindex="embedded ? undefined : -1"
   >
     <!-- 背景插画、局部动效、遮罩和雪花依次叠放。雪橇只在召唤时加入。 -->
-    <div ref="sceneVisual" class="christmas-visual">
+    <div ref="sceneVisual" class="christmas-visual" :data-snow-active="visualInView && pageVisible">
       <div class="christmas-artwork">
         <img
           class="christmas-art"
@@ -152,7 +171,7 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
       </button>
       <span class="santa-announcement" role="status">{{ santaAnnouncement }}</span>
     </div>
-  </main>
+  </component>
 </template>
 
 <style scoped>
@@ -297,9 +316,11 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
   border-radius: 50%;
   background: #f2f6ff;
   opacity: var(--opacity);
-  filter: blur(var(--blur));
+  filter: var(--flake-filter);
   animation: snowfall var(--duration) var(--delay) linear infinite;
 }
+
+.christmas-visual[data-snow-active="false"] .snowflake { animation-play-state: paused; }
 
 @keyframes snowfall {
   0% { transform: translate3d(0, 0, 0); }
@@ -438,6 +459,9 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
 
 /* 竖屏手机先展示整屏雪景。横向取景保留树、木屋、小人和篝火，文字排到下一屏。 */
 @media (max-width: 620px) and (orientation: portrait) {
+  /* 手机上减少同时运动的雪花，原图里的细雪仍然可见。 */
+  .snowflake:nth-child(n + 29) { display: none; }
+
   .christmas-visual {
     --art-height: calc(100vw / .58 * 941 / 1672);
     --opening-height: max(calc(100svh - var(--scene-top)), calc(var(--art-height) + 38px));

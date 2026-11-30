@@ -1,11 +1,18 @@
 <script setup>
 // 这里是页面的数据和交互。下面的 <template> 决定页面各部分怎么排列。
-import { nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, defineAsyncComponent, h, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import SoftwarePages from './SoftwarePages.vue';
-import ChristmasPreview from '../preview/christmas/ChristmasPreview.vue';
 import { booksTitle, softwareList, softwareTitle } from './software.js';
 import { usePortfolioNavigation } from './usePortfolioNavigation.js';
 import { useScrollMotion } from './useScrollMotion.js';
+
+// 进入圣诞作品才加载场景与动效。首页和其他作品共用原有的轻量入口。
+const ChristmasPreview = defineAsyncComponent({
+  loader: () => import('../preview/christmas/ChristmasPreview.vue'),
+  loadingComponent: {
+    render: () => h('p', { class: 'shell christmas-loading', role: 'status' }, '正在加载圣诞场景…'),
+  },
+});
 
 // 改价只要修改对应方案的 price，卡片和详情弹窗会一起更新。
 // name 是方案名，color 对应 styles.css 里的配色，copy 是弹窗介绍。
@@ -38,13 +45,20 @@ let pressedBackdrop = false;
 
 // 首页、开发作品、书籍和详情共用导航。首页的「作品」「服务」仍使用页面锚点。
 const route = usePortfolioNavigation(softwareList);
+const isHome = computed(() => route.value.page === 'home');
+const homeOpened = ref(isHome.value);
+
+// 直接打开内页时不用创建隐藏的首页，也就不会高优先级下载首页大图。
+watch(isHome, (active) => {
+  if (active) homeOpened.value = true;
+});
 
 function focusMain() {
   document.getElementById('main-content')?.focus();
 }
 
 // 首屏和卡片的入场动画在 useScrollMotion.js 里控制。
-useScrollMotion(hero, main);
+useScrollMotion(hero, main, isHome);
 
 // 每次打开或关闭详情时，把咨询状态恢复到初始值。
 function resetConsultation() {
@@ -129,7 +143,7 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
     </div>
   </header>
 
-  <main v-show="route.page === 'home'" :id="route.page === 'home' ? 'main-content' : undefined" ref="main" tabindex="-1">
+  <main v-if="homeOpened" v-show="isHome" :id="isHome ? 'main-content' : undefined" ref="main" tabindex="-1">
     <!-- 首屏主图、网站大标题和两个跳转按钮。换首屏图片时，改 img 的 src。 -->
     <section ref="hero" class="hero" aria-labelledby="hero-title">
       <div class="hero-art" aria-hidden="true">
@@ -200,7 +214,9 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
   </main>
 
   <!-- 圣诞互动复用本地预览组件并沿用作品集的页头和页脚。 -->
-  <ChristmasPreview v-if="route.software?.slug === 'christmas'" embedded />
+  <main v-if="route.software?.slug === 'christmas'" id="main-content" class="christmas-page" tabindex="-1">
+    <ChristmasPreview embedded />
+  </main>
   <SoftwarePages v-else-if="route.page !== 'home'" :software="route.software" :books="route.page === 'books'" />
 
   <!-- 各页共用的站点页脚。 -->

@@ -341,6 +341,10 @@ img { display: block; max-width: 100%; }
 .copy-icon::before { top: 1px; left: 2px; border-right: 0; border-bottom: 0; }
 .copy-icon::after { top: 4px; left: 5px; }
 
+/* 圣诞详情加载期间保留首屏空间，避免页脚跳动。 */
+.christmas-page { min-height: calc(100svh - var(--header)); background: #070e19; }
+.christmas-loading { padding-block: 32px; color: #f2dfbf; }
+
 /* 页脚显示站点名称。 */
 .site-footer { border-top: 1px solid #202532; color: #e8ebf5; background: var(--night); }
 .footer-inner { min-height: 99px; display: flex; align-items: center; }
