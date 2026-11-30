@@ -1,10 +1,11 @@
 <script setup>
 import LeafPrinciples from './LeafPrinciples.vue';
-import { softwareList } from './software.js';
+import { booksTitle, softwareList, softwareTitle } from './software.js';
 
-// software 为空时显示目录；选中某项时显示该软件的详情。
+// 有 software 时显示项目详情。books 用来打开推荐书籍页。
 defineProps({
   software: { type: Object, default: null },
+  books: Boolean,
 });
 </script>
 
@@ -13,17 +14,24 @@ defineProps({
     <div class="shell software-page-shell">
       <nav aria-label="返回上一级" class="software-navigation">
         <a class="software-back" :href="software ? '#/software' : '#works'">
-          <span class="icon-arrow" aria-hidden="true"></span>{{ software ? '返回软件列表' : '返回精选作品' }}
+          <span class="icon-arrow" aria-hidden="true"></span>{{ software ? '返回开发作品列表' : '返回精选作品' }}
         </a>
       </nav>
 
-      <!-- 软件目录。v-for 按 software.js 的顺序生成列表，每项占一行。 -->
-      <template v-if="!software">
-        <h1 class="software-page-title">我开发的软件</h1>
-        <ul class="software-list" aria-label="软件列表">
+      <!-- 以后准备好书单时，可以在这个位置添加书籍卡片。 -->
+      <template v-if="books">
+        <h1 class="software-page-title">{{ booksTitle }}</h1>
+        <p class="books-placeholder">前面的区域，旅行者，我们以后再探索吧。</p>
+      </template>
+
+      <!-- 开发作品按 software.js 的顺序每项占一行。有封面的项目使用主题卡片。 -->
+      <template v-else-if="!software">
+        <h1 class="software-page-title software-page-title--directory">{{ softwareTitle }}</h1>
+        <ul class="software-list" aria-label="开发作品列表">
           <li v-for="item in softwareList" :key="item.slug">
-            <a class="software-row" :href="`#/software/${item.slug}`">
-              <img class="software-icon" :src="item.icon" alt="" width="64" height="64">
+            <a class="software-row" :class="{ 'software-row--christmas': item.cover }" :href="`#/software/${item.slug}`">
+              <img v-if="item.cover" class="software-row-scene" :src="item.cover" alt="" width="1672" height="941" loading="lazy">
+              <img v-else class="software-icon" :src="item.icon" alt="" width="64" height="64">
               <div class="software-row-copy">
                 <div class="software-row-heading">
                   <h2>{{ item.name }}</h2>
@@ -94,6 +102,22 @@ defineProps({
   letter-spacing: -.06em;
   line-height: 1.03;
 }
+.software-page-title--directory {
+  font-size: clamp(36px, 5.9vw, 80px);
+  text-wrap: balance;
+}
+.books-placeholder {
+  margin-block-start: clamp(23px, 4vw, 51px);
+  padding: clamp(28px, 6vw, 72px);
+  border: 1px solid #e1deee;
+  border-radius: 23px;
+  background: radial-gradient(ellipse at 92% 0, #ebe5fa, transparent 78%), var(--white);
+  color: #3a3154;
+  font-size: clamp(18px, 3vw, 33px);
+  font-weight: 600;
+  line-height: 1.55;
+  text-wrap: balance;
+}
 
 /* 软件列表每一行左边是图标，中间是简介，右边的箭头表示可以进入详情。 */
 .software-list {
@@ -142,6 +166,42 @@ defineProps({
 .software-row-arrow { color: #553c9d; transition: transform .2s ease; }
 .software-row:hover .software-row-arrow { transform: translateX(3px); }
 
+/* 圣诞卡片沿用整行可点击的结构，用封面右边的暖灯做背景。 */
+.software-row--christmas {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 148px;
+  border-color: #283449;
+  background: #101a2b;
+  color: #fff5e0;
+}
+.software-row--christmas:hover {
+  border-color: #b69260;
+  box-shadow: 0 9px 24px #16203534;
+}
+.software-row-scene {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto auto;
+  width: 67%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.software-row--christmas::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #101a2b 6%, #101a2b 31%, #101a2bc4 52%, #101a2b19 81%, #101a2b76),
+    linear-gradient(0deg, #101a2b4d, transparent 62%);
+}
+.software-row--christmas p { color: #ebdcc6; }
+.software-row--christmas .software-row-arrow { color: #ffe6b8; }
+
 /* 详情中，来历排在滚动演示前面。手机上将标题和正文依次排开。 */
 .software-intro {
   display: grid;
@@ -175,5 +235,7 @@ defineProps({
   .software-row p { font-size: 14px; }
   .software-intro { align-items: start; }
   .software-story { grid-template-columns: 1fr; }
+  .software-row--christmas { min-height: 132px; }
+  .software-row-scene { width: 82%; }
 }
 </style>

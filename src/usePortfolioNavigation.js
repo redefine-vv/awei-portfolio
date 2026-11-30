@@ -1,13 +1,16 @@
 import { nextTick, onMounted, onUnmounted, shallowRef } from 'vue';
+import { booksTitle, softwareTitle } from './software.js';
 
 const softwareHash = '#/software';
+const booksHash = '#/books';
 
 export function usePortfolioNavigation(softwareList) {
   // 使用 # 后的路径，让 GitHub Pages 也可以直接打开或刷新详情页。
   function readRoute() {
-    const hash = window.location.hash;
+    const hash = window.location.hash.replace(/\/$/, '');
+    if (hash === booksHash) return { page: 'books' };
     if (hash === softwareHash || hash.startsWith(`${softwareHash}/`)) {
-      const slug = hash.slice(softwareHash.length + 1).replace(/\/$/, '');
+      const slug = hash.slice(softwareHash.length + 1);
       const software = softwareList.find((item) => item.slug === slug);
       return software ? { page: 'detail', software } : { page: 'software' };
     }
@@ -21,7 +24,7 @@ export function usePortfolioNavigation(softwareList) {
       document.title = '阿伟作品集';
       return;
     }
-    const label = route.value.software?.name || '我开发的软件';
+    const label = route.value.page === 'books' ? booksTitle : route.value.software?.name || softwareTitle;
     document.title = `${label} · 阿伟作品集`;
   }
 

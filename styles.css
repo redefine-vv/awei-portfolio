@@ -228,7 +228,8 @@ img { display: block; max-width: 100%; }
 .section-heading h2 { font-size: clamp(36px, 5.25vw, 74px); font-weight: 700; letter-spacing: -.064em; line-height: 1.12; }
 .section-heading p { margin-top: 16px; font-size: clamp(15px, 1.45vw, 19px); color: var(--muted); line-height: 1.7; }
 
-/* 精选作品入口。调整高度、内边距或渐变，可以改变这张导航卡片的外观。 */
+/* 精选作品入口。调整间距、内边距或渐变，可以改变这组导航卡片的外观。 */
+.work-entries { display: grid; gap: clamp(12px, 2vw, 22px); }
 .work-entry {
   display: flex;
   align-items: center;

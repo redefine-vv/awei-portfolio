@@ -2,7 +2,8 @@
 // 这里是页面的数据和交互。下面的 <template> 决定页面各部分怎么排列。
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 import SoftwarePages from './SoftwarePages.vue';
-import { softwareList } from './software.js';
+import ChristmasPreview from '../preview/christmas/ChristmasPreview.vue';
+import { booksTitle, softwareList, softwareTitle } from './software.js';
 import { usePortfolioNavigation } from './usePortfolioNavigation.js';
 import { useScrollMotion } from './useScrollMotion.js';
 
@@ -35,7 +36,7 @@ let dialogTrigger;
 let consultationTimer;
 let pressedBackdrop = false;
 
-// 首页、软件目录和详情共用导航。首页的「作品」「服务」仍使用页面锚点。
+// 首页、开发作品、书籍和详情共用导航。首页的「作品」「服务」仍使用页面锚点。
 const route = usePortfolioNavigation(softwareList);
 
 function focusMain() {
@@ -125,7 +126,7 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
         <span>阿伟作品集</span>
       </a>
       <nav aria-label="主导航">
-        <a :href="route.page === 'home' ? '#works' : '#/software'" :aria-current="route.page === 'software' ? 'page' : undefined">作品</a>
+        <a :href="route.page === 'home' || route.page === 'books' ? '#works' : '#/software'" :aria-current="route.page === 'software' ? 'page' : undefined">作品</a>
         <a href="#services">服务</a>
       </nav>
       <a class="nav-action" href="#services">查看方案 <span class="icon-arrow" aria-hidden="true"></span></a>
@@ -153,16 +154,22 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
       </div>
     </section>
 
-    <!-- 精选作品区。这里是软件目录的入口，软件内容统一在 software.js 里维护。 -->
+    <!-- 精选作品区。开发作品和推荐书籍各有一个入口。 -->
     <section id="works" class="works section-space" aria-labelledby="works-title">
       <div class="shell">
         <header class="section-heading" data-reveal>
           <h2 id="works-title">精选作品</h2>
         </header>
-        <a class="work-entry" href="#/software" data-reveal>
-          <span>我开发的软件</span>
-          <span class="work-entry-arrow" aria-hidden="true"><span class="icon-arrow"></span></span>
-        </a>
+        <div class="work-entries">
+          <a class="work-entry" href="#/software" data-reveal>
+            <span>{{ softwareTitle }}</span>
+            <span class="work-entry-arrow" aria-hidden="true"><span class="icon-arrow"></span></span>
+          </a>
+          <a class="work-entry" href="#/books" data-reveal>
+            <span>{{ booksTitle }}</span>
+            <span class="work-entry-arrow" aria-hidden="true"><span class="icon-arrow"></span></span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -196,7 +203,9 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
     </section>
   </main>
 
-  <SoftwarePages v-if="route.page !== 'home'" :software="route.software" />
+  <!-- 圣诞互动复用本地预览组件并沿用作品集的页头和页脚。 -->
+  <ChristmasPreview v-if="route.software?.slug === 'christmas'" embedded />
+  <SoftwarePages v-else-if="route.page !== 'home'" :software="route.software" :books="route.page === 'books'" />
 
   <!-- 页脚和返回顶部按钮。#top 指向 index.html 中的 body。 -->
   <footer class="site-footer">
