@@ -43,10 +43,6 @@ function focusMain() {
   document.getElementById('main-content')?.focus();
 }
 
-function scrollToTop() {
-  window.scrollTo({ top: 0 });
-}
-
 // 首屏和卡片的入场动画在 useScrollMotion.js 里控制。
 useScrollMotion(hero, main);
 
@@ -207,12 +203,10 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
   <ChristmasPreview v-if="route.software?.slug === 'christmas'" embedded />
   <SoftwarePages v-else-if="route.page !== 'home'" :software="route.software" :books="route.page === 'books'" />
 
-  <!-- 页脚和返回顶部按钮。#top 指向 index.html 中的 body。 -->
+  <!-- 各页共用的站点页脚。 -->
   <footer class="site-footer">
     <div class="shell footer-inner">
       <span class="footer-name"><span class="brand-mark" aria-hidden="true"></span>阿伟作品集</span>
-      <a v-if="route.page === 'home'" href="#top">返回顶部 <span class="icon-arrow icon-up" aria-hidden="true"></span></a>
-      <button v-else class="footer-top" type="button" @click="scrollToTop">返回顶部 <span class="icon-arrow icon-up" aria-hidden="true"></span></button>
     </div>
   </footer>
 

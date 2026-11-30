@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
-import sleighUrl from './santa-sleigh.png';
+import sleighUrl from './santa-sleigh.webp';
 
 const props = defineProps({ reducedMotion: Boolean });
 const emit = defineEmits(['finished']);

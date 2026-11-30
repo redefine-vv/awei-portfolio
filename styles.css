@@ -113,7 +113,6 @@ img { display: block; max-width: 100%; }
 .icon-arrow::before { top: 5px; left: 0; width: 13px; border-top: 1.5px solid currentColor; }
 .icon-arrow::after { width: 7px; height: 7px; right: 1px; top: 2.4px; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); }
 .icon-down { transform: rotate(90deg); }
-.icon-up { transform: rotate(-90deg); }
 
 /* 首页首屏。useScrollMotion.js 把滚动进度写入 --hero-progress，图片和文字按各自幅度移动。 */
 .hero {
@@ -342,12 +341,9 @@ img { display: block; max-width: 100%; }
 .copy-icon::before { top: 1px; left: 2px; border-right: 0; border-bottom: 0; }
 .copy-icon::after { top: 4px; left: 5px; }
 
-/* 页脚左侧显示站点名称，右侧保留返回顶部链接。 */
+/* 页脚显示站点名称。 */
 .site-footer { border-top: 1px solid #202532; color: #e8ebf5; background: var(--night); }
-.footer-inner { min-height: 99px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.footer-inner a, .footer-top { display: inline-flex; align-items: center; gap: 10px; color: #bcc4d8; padding-block: 10px; font-size: 13px; }
-.footer-top { border: 0; padding-inline: 0; background: transparent; }
-.footer-inner a:hover, .footer-top:hover { color: var(--white); }
+.footer-inner { min-height: 99px; display: flex; align-items: center; }
 
 /* 作品和方案共用的详情弹窗。max-height 确保小屏幕也能滚动阅读弹窗内容。 */
 .detail-dialog {

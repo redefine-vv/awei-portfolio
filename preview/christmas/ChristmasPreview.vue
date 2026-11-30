@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import ChristmasAmbient from './ChristmasAmbient.vue';
 import SantaFlyby from './SantaFlyby.vue';
-import sleighImage from './santa-sleigh.png';
+import sleighImage from './santa-sleigh.webp';
 
 // 嵌入作品集时复用外层导航。单独打开本地预览时仍有自己的导航。
 defineProps({ embedded: Boolean });
@@ -24,10 +24,15 @@ function syncMotionPreference(event) {
 
 onMounted(() => {
   motionPreference?.addEventListener('change', syncMotionPreference);
-  // 进入详情就预取雪橇图片，让第一次点击也能及时看到圣诞老人。
-  sleighPreload = new Image();
-  sleighPreload.src = sleighImage;
 });
+
+// 主画面加载后再低优先级预取雪橇，优先让用户看见雪夜。
+function preloadSleigh() {
+  if (sleighPreload) return;
+  sleighPreload = new Image();
+  sleighPreload.fetchPriority = 'low';
+  sleighPreload.src = sleighImage;
+}
 
 onUnmounted(() => {
   motionPreference?.removeEventListener('change', syncMotionPreference);
@@ -108,11 +113,13 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
       <div class="christmas-artwork">
         <img
           class="christmas-art"
-          src="./christmas-night.jpg"
+          src="./christmas-night.webp"
           alt="雪夜里亮着灯的圣诞树和木屋，几个动漫小人围着篝火分享烤鸡。"
           width="1672"
           height="941"
           fetchpriority="high"
+          decoding="async"
+          @load="preloadSleigh"
         />
         <ChristmasAmbient :reduced-motion="reducedMotion" />
       </div>
@@ -426,6 +433,32 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
   .christmas-link {
     min-height: 44px;
     padding-inline: 17px;
+  }
+}
+
+/* 竖屏手机先展示整屏雪景。横向取景保留树、木屋、小人和篝火，文字排到下一屏。 */
+@media (max-width: 620px) and (orientation: portrait) {
+  .christmas-visual {
+    --art-height: calc(100vw / .58 * 941 / 1672);
+    --opening-height: max(calc(100svh - var(--scene-top)), calc(var(--art-height) + 38px));
+    min-height: var(--opening-height);
+    background: radial-gradient(ellipse at 63% 46%, #131e30, #070e19 76%);
+  }
+
+  .christmas-artwork {
+    position: absolute;
+    inset-inline-start: calc(-100% * .38 / .58);
+    inset-block-start: clamp(15px, calc((var(--opening-height) - var(--art-height)) * .36), 150px);
+    width: calc(100% / .58);
+    mask-image: linear-gradient(transparent, #000 6%, #000 97%, transparent);
+  }
+
+  .christmas-shade {
+    background: linear-gradient(0deg, #070e19, transparent 16%);
+  }
+
+  .christmas-content {
+    padding-block-start: clamp(36px, 9vw, 56px);
   }
 }
 </style>

@@ -30,7 +30,7 @@ defineProps({
         <ul class="software-list" aria-label="开发作品列表">
           <li v-for="item in softwareList" :key="item.slug">
             <a class="software-row" :class="{ 'software-row--christmas': item.cover }" :href="`#/software/${item.slug}`">
-              <img v-if="item.cover" class="software-row-scene" :src="item.cover" alt="" width="1672" height="941" loading="lazy">
+              <img v-if="item.cover" class="software-row-scene" :src="item.cover" alt="" width="720" height="405" loading="lazy" decoding="async">
               <img v-else class="software-icon" :src="item.icon" alt="" width="64" height="64">
               <div class="software-row-copy">
                 <div class="software-row-heading">

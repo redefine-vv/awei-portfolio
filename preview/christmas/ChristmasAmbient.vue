@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted, ref, watch } from 'vue';
-import artworkUrl from './christmas-night.jpg';
+import artworkUrl from './christmas-night.webp';
 
 const props = defineProps({ reducedMotion: Boolean });
 const canvas = ref(null);

@@ -1,5 +1,5 @@
 import leafIcon from '../assets/leaf.ico?url';
-import christmasImage from '../preview/christmas/christmas-night.jpg';
+import christmasImage from '../preview/christmas/christmas-card.webp';
 
 // 这两个名称同时用于精选作品的入口、对应页面标题和浏览器标签。
 export const softwareTitle = '我开发的软件，网站，游戏';
