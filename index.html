@@ -10,19 +10,45 @@
   <link rel="canonical" href="https://redefine-vv.github.io/awei-portfolio/">
   <meta name="description" content="阿伟作品集，收录阿伟开发的独立软件、视觉设计与网页交互。了解 Leaf 本地离线划线翻译工具、开发来历和技术原理。">
   <title>阿伟作品集</title>
+  <script>
+    // 首页背景与 Vue 并行下载。直接打开作品或书籍内页时，不请求首页图片。
+    (() => {
+      if (/^#\/(?:software(?:\/|$)|books\/?$)/.test(location.hash)) {
+        document.documentElement.dataset.portfolioEntry = 'detail';
+        return;
+      }
+      const image = document.createElement('link');
+      image.rel = 'preload';
+      image.as = 'image';
+      image.fetchPriority = 'high';
+      image.href = matchMedia('(max-width: 620px)').matches
+        ? './home-orbit-768.webp'
+        : './home-orbit-1536.webp';
+      document.head.append(image);
+    })();
+  </script>
   <style>
-    /* Vue 启动前先显示站点标题与简介。 */
-    .homepage-summary { padding: clamp(40px, 10vw, 140px) max(24px, 5vw); background: #080a10; color: #fff; }
-    .homepage-summary h1 { margin-bottom: .4em; font: 700 clamp(30px, 6vw, 72px) / 1.15 system-ui, sans-serif; }
-    .homepage-summary p { font: 400 17px / 1.65 system-ui, sans-serif; }
+    /* Vue 启动前使用与首页相同的标题位置，避免先显示另一套版式。 */
+    html { background: #080a10; }
+    .homepage-summary { margin-block-start: var(--header, 64px); }
+    [data-portfolio-entry="detail"] .homepage-summary { display: none; }
   </style>
 </head>
 <body id="top">
   <!-- main.js 会把 App.vue 的页面内容放进这个容器，页面正文在 App.vue 里修改。 -->
   <div id="app">
-    <main class="homepage-summary">
-      <h1>阿伟作品集</h1>
-      <p>阿伟的个人作品集，展示视觉设计、网页交互与独立软件。Leaf 是一款支持 Windows 和 macOS 的本地离线划线翻译工具。</p>
+    <main class="homepage-summary hero">
+      <div class="hero-inner shell">
+        <div class="hero-copy">
+          <p class="hero-kicker">AWEI PORTFOLIO</p>
+          <h1>阿伟作品集</h1>
+          <p class="hero-summary">视觉设计、网页交互与数字服务。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#works">查看作品 <span class="icon-arrow icon-down" aria-hidden="true"></span></a>
+            <a class="hero-secondary" href="#services">查看服务 <span class="icon-arrow" aria-hidden="true"></span></a>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
   <noscript>请启用 JavaScript 以查看阿伟作品集。</noscript>

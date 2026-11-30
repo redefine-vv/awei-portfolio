@@ -2,15 +2,43 @@
 // 这里是页面的数据和交互。下面的 <template> 决定页面各部分怎么排列。
 import { computed, defineAsyncComponent, h, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import SoftwarePages from './SoftwarePages.vue';
+import christmasCover from '../preview/christmas/christmas-card.webp';
+import christmasDesktop from '../preview/christmas/christmas-night.webp';
+import christmasMobile from '../preview/christmas/christmas-night-mobile.webp';
 import { booksTitle, softwareList, softwareTitle } from './software.js';
 import { usePortfolioNavigation } from './usePortfolioNavigation.js';
 import { useScrollMotion } from './useScrollMotion.js';
 
-// 进入圣诞作品才加载场景与动效。首页和其他作品共用原有的轻量入口。
+const homeOrbit = `${import.meta.env.BASE_URL}home-orbit-1536.webp`;
+const homeOrbitMobile = `${import.meta.env.BASE_URL}home-orbit-768.webp`;
+const heroArtReady = ref(false);
+let christmasArtwork;
+let christmasModule;
+
+// 从作品列表指向圣诞卡片时预取。进入圣诞页后，清晰图和场景代码并行加载。
+function prepareChristmas(priority = 'low') {
+  const source = window.matchMedia('(max-width: 620px)').matches ? christmasMobile : christmasDesktop;
+  if (christmasArtwork?.src !== new URL(source, document.baseURI).href) {
+    christmasArtwork = new Image();
+    christmasArtwork.fetchPriority = priority;
+    christmasArtwork.src = source;
+  } else if (priority === 'high') {
+    christmasArtwork.fetchPriority = priority;
+  }
+
+  christmasModule ??= import('../preview/christmas/ChristmasPreview.vue').catch((error) => {
+    christmasModule = undefined;
+    throw error;
+  });
+  return christmasModule;
+}
+
 const ChristmasPreview = defineAsyncComponent({
-  loader: () => import('../preview/christmas/ChristmasPreview.vue'),
+  loader: () => prepareChristmas('high'),
+  delay: 0,
   loadingComponent: {
-    render: () => h('p', { class: 'shell christmas-loading', role: 'status' }, '正在加载圣诞场景…'),
+    render: () => h('div', { class: 'christmas-loading', 'aria-hidden': 'true' },
+      h('img', { src: christmasCover, width: 720, height: 405, alt: '' })),
   },
 });
 
@@ -147,8 +175,12 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
     <!-- 首屏主图、网站大标题和两个跳转按钮。换首屏图片时，改 img 的 src。 -->
     <section ref="hero" class="hero" aria-labelledby="hero-title">
       <div class="hero-art" aria-hidden="true">
-        <div class="hero-opening">
-          <img class="hero-image" src="../assets/orbit.jpg" width="1536" height="1024" alt="" fetchpriority="high">
+        <div class="hero-opening" :class="{ 'hero-opening--ready': heroArtReady }">
+          <picture>
+            <source media="(max-width: 620px)" :srcset="homeOrbitMobile">
+            <img class="hero-image" :src="homeOrbit" width="1536" height="1024" alt="" fetchpriority="high" decoding="async" @load="heroArtReady = true">
+          </picture>
+          <span class="hero-glint"></span>
         </div>
       </div>
       <div class="hero-inner shell">
@@ -217,7 +249,12 @@ onBeforeUnmount(() => window.clearTimeout(consultationTimer));
   <main v-if="route.software?.slug === 'christmas'" id="main-content" class="christmas-page" tabindex="-1">
     <ChristmasPreview embedded />
   </main>
-  <SoftwarePages v-else-if="route.page !== 'home'" :software="route.software" :books="route.page === 'books'" />
+  <SoftwarePages
+    v-else-if="route.page !== 'home'"
+    :software="route.software"
+    :books="route.page === 'books'"
+    @prepare-christmas="prepareChristmas().catch(() => {})"
+  />
 
   <!-- 各页共用的站点页脚。 -->
   <footer class="site-footer">

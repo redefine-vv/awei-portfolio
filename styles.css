@@ -153,39 +153,34 @@ img { display: block; max-width: 100%; }
 .hero-summary { margin-top: 23px; color: #c6ccda; font-size: clamp(16px, 1.49vw, 22px); line-height: 1.65; }
 .hero-actions { display: flex; align-items: center; gap: 25px; margin-top: 34px; flex-wrap: wrap; }
 
-/* 首屏开场。外层负责开场推近，图片自己的 transform 继续负责滚动视差。 */
+/* 首屏文字立即可读，背景到位后才做轻微推近。光只平移动画层，避免逐帧重画背景。 */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-opening { animation: hero-arrive 1.45s var(--curve) both; }
-  .hero-opening::after {
+  .hero-opening--ready { animation: hero-arrive .72s var(--curve) both; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 621px) {
+  .hero-glint {
+    position: absolute;
+    inset: 13% 5% 13% 47%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hero-opening--ready .hero-glint::after {
     content: "";
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(108deg, transparent 40%, #769dff10 46%, #b9d2ff66 50%, #76a3ff17 54%, transparent 61%) 100% 0 / 220% 100%;
-    mask-image: radial-gradient(ellipse 49% 65% at 75% 55%, #000 14%, #0008 54%, transparent 82%);
-    mix-blend-mode: screen;
-    animation: hero-light-pass 1.35s .14s var(--curve) both;
+    inset: -12% auto -12% 0;
+    width: 55%;
+    background: linear-gradient(108deg, transparent 39%, #769dff0b 46%, #b9d2ff48 51%, #76a3ff0c 57%, transparent 66%);
+    animation: hero-light-pass .85s .09s var(--curve) both;
   }
-  .hero-copy > * { animation: hero-copy-in .78s var(--curve) both; }
-  .hero-copy > .hero-kicker { animation-delay: .25s; }
-  .hero-copy > h1 { animation-delay: .33s; }
-  .hero-copy > .hero-summary { animation-delay: .43s; }
-  .hero-copy > .hero-actions { animation-delay: .53s; }
-  .hero-copy > .hero-actions:focus-within { animation: none; }
 }
 @keyframes hero-arrive {
-  from { opacity: 0; transform: translateY(25px) scale(1.11); }
-  to { opacity: 1; transform: none; }
+  from { transform: scale(1.04); }
+  to { transform: none; }
 }
 @keyframes hero-light-pass {
-  0% { opacity: 0; background-position: 100% 0; }
-  24% { opacity: 1; }
-  78% { opacity: .82; }
-  100% { opacity: 0; background-position: 0 0; }
-}
-@keyframes hero-copy-in {
-  from { opacity: 0; transform: translateY(17px); }
-  to { opacity: 1; transform: none; }
+  0% { opacity: 0; transform: translateX(-80%); }
+  30%, 62% { opacity: .8; }
+  100% { opacity: 0; transform: translateX(130%); }
 }
 /* 通用胶囊按钮。padding 改按钮内部留白，min-height 改最小点击高度。 */
 .button {
@@ -341,9 +336,37 @@ img { display: block; max-width: 100%; }
 .copy-icon::before { top: 1px; left: 2px; border-right: 0; border-bottom: 0; }
 .copy-icon::after { top: 4px; left: 5px; }
 
-/* 圣诞详情加载期间保留首屏空间，避免页脚跳动。 */
+/* 圣诞详情代码传输期间先展示小图，依然留出正式画面的空间。 */
 .christmas-page { min-height: calc(100svh - var(--header)); background: #070e19; }
-.christmas-loading { padding-block: 32px; color: #f2dfbf; }
+.christmas-loading {
+  position: relative;
+  height: calc(100svh - var(--header));
+  overflow: hidden;
+}
+.christmas-loading img {
+  position: absolute;
+  top: 49px;
+  width: 100%;
+  height: calc(100% - 49px);
+  object-fit: cover;
+  object-position: right center;
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  .christmas-loading {
+    --art-height: calc(100vw / .58 * 941 / 1672);
+    --opening-height: max(calc(100svh - var(--header) - 49px), calc(var(--art-height) + 38px));
+    height: calc(var(--opening-height) + 49px);
+    background: radial-gradient(ellipse at 63% 46%, #131e30, #070e19 76%);
+  }
+  .christmas-loading img {
+    top: calc(49px + clamp(15px, (var(--opening-height) - var(--art-height)) * .36, 150px));
+    left: calc(-100% * .38 / .58);
+    width: calc(100% / .58);
+    height: auto;
+    max-width: none;
+    mask-image: linear-gradient(transparent, #000 6%, #000 97%, transparent);
+  }
+}
 
 /* 页脚显示站点名称。 */
 .site-footer { border-top: 1px solid #202532; color: #e8ebf5; background: var(--night); }

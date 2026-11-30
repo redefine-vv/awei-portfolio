@@ -1,8 +1,12 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import artworkUrl from './christmas-night.webp';
 
-const props = defineProps({ reducedMotion: Boolean });
+const props = defineProps({
+  artwork: { type: Object, required: true },
+  reducedMotion: Boolean,
+});
+// 使用页面已经解码的响应式图片，CSS 备用动效也复用这一版本。
+const artworkUrl = props.artwork.currentSrc || props.artwork.src;
 const canvas = ref(null);
 const renderer = ref('loading');
 const inView = ref(false);
@@ -185,7 +189,6 @@ const fragmentSource = `
   }
 `;
 
-let image;
 let gl;
 let program;
 let texture;
@@ -255,8 +258,7 @@ function syncPlayback() {
   }
 
   if (renderer.value === 'loading') {
-    if (image?.naturalWidth) initialize();
-    else if (!image) loadArtwork();
+    if (props.artwork.complete && props.artwork.naturalWidth) initialize();
     return;
   }
 
@@ -292,10 +294,6 @@ function onContextLost(event) {
 function onContextRestored() {
   renderer.value = 'loading';
   syncPlayback();
-}
-
-function onArtworkError() {
-  renderer.value = 'unavailable';
 }
 
 function initialize() {
@@ -336,7 +334,7 @@ function initialize() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, props.artwork);
     timeUniform = gl.getUniformLocation(program, 'time');
     gl.clearColor(0, 0, 0, 0);
 
@@ -348,13 +346,6 @@ function initialize() {
     releaseResources();
     renderer.value = 'fallback';
   }
-}
-
-function loadArtwork() {
-  image = new Image();
-  image.addEventListener('load', syncPlayback, { once: true });
-  image.addEventListener('error', onArtworkError, { once: true });
-  image.src = artworkUrl;
 }
 
 function syncDocumentVisibility() {
@@ -382,8 +373,6 @@ onUnmounted(() => {
   stopPlayback();
   viewportObserver?.disconnect();
   document.removeEventListener('visibilitychange', syncDocumentVisibility);
-  image?.removeEventListener('load', syncPlayback);
-  image?.removeEventListener('error', onArtworkError);
   releaseResources();
 });
 </script>

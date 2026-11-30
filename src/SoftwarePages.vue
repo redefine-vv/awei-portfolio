@@ -1,5 +1,5 @@
 <script setup>
-import LeafPrinciples from './LeafPrinciples.vue';
+import { defineAsyncComponent } from 'vue';
 import { booksTitle, softwareList, softwareTitle } from './software.js';
 
 // 有 software 时显示项目详情。books 用来打开推荐书籍页。
@@ -7,6 +7,14 @@ defineProps({
   software: { type: Object, default: null },
   books: Boolean,
 });
+const emit = defineEmits(['prepare-christmas']);
+const LeafPrinciples = defineAsyncComponent(() => import('./LeafPrinciples.vue'));
+
+function prepareProject(item, event) {
+  if (item.slug === 'christmas' && (!event || event.pointerType === 'mouse')) {
+    emit('prepare-christmas');
+  }
+}
 </script>
 
 <template>
@@ -29,7 +37,13 @@ defineProps({
         <h1 class="software-page-title software-page-title--directory">{{ softwareTitle }}</h1>
         <ul class="software-list" aria-label="开发作品列表">
           <li v-for="item in softwareList" :key="item.slug">
-            <a class="software-row" :class="{ 'software-row--christmas': item.cover }" :href="`#/software/${item.slug}`">
+            <a
+              class="software-row"
+              :class="{ 'software-row--christmas': item.cover }"
+              :href="`#/software/${item.slug}`"
+              @pointerenter="prepareProject(item, $event)"
+              @focus="prepareProject(item)"
+            >
               <img v-if="item.cover" class="software-row-scene" :src="item.cover" alt="" width="720" height="405" loading="lazy" decoding="async">
               <img v-else class="software-icon" :src="item.icon" alt="" width="64" height="64">
               <div class="software-row-copy">

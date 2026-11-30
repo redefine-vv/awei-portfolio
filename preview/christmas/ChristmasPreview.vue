@@ -1,8 +1,11 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue';
-import ChristmasAmbient from './ChristmasAmbient.vue';
-import SantaFlyby from './SantaFlyby.vue';
+import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue';
+import mobileArtwork from './christmas-night-mobile.webp';
 import sleighImage from './santa-sleigh.webp';
+
+// 雪景正文先渲染，两个动效组件各自在需要时加载。
+const ChristmasAmbient = defineAsyncComponent(() => import('./ChristmasAmbient.vue'));
+const SantaFlyby = defineAsyncComponent(() => import('./SantaFlyby.vue'));
 
 // 嵌入作品集时复用外层导航。单独打开本地预览时仍有自己的导航。
 defineProps({ embedded: Boolean });
@@ -12,12 +15,15 @@ const motionPreference = typeof window === 'undefined'
   : window.matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion = ref(motionPreference?.matches ?? false);
 const sceneVisual = ref(null);
+const artworkImage = ref(null);
+const decodedArtwork = ref('');
 const visualInView = ref(true);
 const pageVisible = ref(true);
 const santaActive = ref(false);
 const santaAnnouncement = ref('');
 let sleighPreload;
 let visualObserver;
+let artworkDecode = 0;
 
 // 读取系统动效设置。切换设置时结束这一次飞行，下次召唤按新设置播放。
 function syncMotionPreference(event) {
@@ -33,6 +39,7 @@ onMounted(() => {
   motionPreference?.addEventListener('change', syncMotionPreference);
   document.addEventListener('visibilitychange', updatePageVisibility);
   updatePageVisibility();
+  showDecodedArtwork();
   // 滑过雪景后暂停飘雪，滚回画面时继续。
   if ('IntersectionObserver' in window) {
     visualObserver = new IntersectionObserver(([entry]) => {
@@ -41,6 +48,24 @@ onMounted(() => {
     visualObserver.observe(sceneVisual.value);
   }
 });
+
+// 小图和清晰图使用同一构图。等浏览器解码完成才换图，也把实际选中的图片用于局部动效。
+async function showDecodedArtwork() {
+  const image = artworkImage.value;
+  if (!image?.complete || !image.naturalWidth || !image.currentSrc) return;
+
+  const source = image.currentSrc;
+  const decode = ++artworkDecode;
+  try {
+    await image.decode?.();
+  } catch {
+    if (!image.complete || !image.naturalWidth) return;
+  }
+
+  if (decode !== artworkDecode || source !== image.currentSrc) return;
+  decodedArtwork.value = source;
+  preloadSleigh();
+}
 
 // 主画面加载后再低优先级预取雪橇，优先让用户看见雪夜。
 function preloadSleigh() {
@@ -51,6 +76,7 @@ function preloadSleigh() {
 }
 
 onUnmounted(() => {
+  artworkDecode++;
   motionPreference?.removeEventListener('change', syncMotionPreference);
   document.removeEventListener('visibilitychange', updatePageVisibility);
   visualObserver?.disconnect();
@@ -129,18 +155,35 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
   >
     <!-- 背景插画、局部动效、遮罩和雪花依次叠放。雪橇只在召唤时加入。 -->
     <div ref="sceneVisual" class="christmas-visual" :data-snow-active="visualInView && pageVisible">
-      <div class="christmas-artwork">
+      <div class="christmas-artwork" :data-art-ready="Boolean(decodedArtwork)">
         <img
-          class="christmas-art"
-          src="./christmas-night.webp"
-          alt="雪夜里亮着灯的圣诞树和木屋，几个动漫小人围着篝火分享烤鸡。"
-          width="1672"
-          height="941"
+          class="christmas-art-preview"
+          src="./christmas-card.webp"
+          alt=""
+          width="720"
+          height="405"
           fetchpriority="high"
-          decoding="async"
-          @load="preloadSleigh"
         />
-        <ChristmasAmbient :reduced-motion="reducedMotion" />
+        <picture class="christmas-picture">
+          <source media="(max-width: 620px)" :srcset="mobileArtwork" />
+          <img
+            ref="artworkImage"
+            class="christmas-art"
+            src="./christmas-night.webp"
+            alt="雪夜里亮着灯的圣诞树和木屋，几个动漫小人围着篝火分享烤鸡。"
+            width="1672"
+            height="941"
+            fetchpriority="high"
+            decoding="async"
+            @load="showDecodedArtwork"
+          />
+        </picture>
+        <ChristmasAmbient
+          v-if="decodedArtwork"
+          :key="decodedArtwork"
+          :artwork="artworkImage"
+          :reduced-motion="reducedMotion"
+        />
       </div>
       <div class="christmas-shade" aria-hidden="true"></div>
       <div class="snowfall" aria-hidden="true">
@@ -231,11 +274,21 @@ const snowflakes = Array.from({ length: 44 }, (_, index) => {
   transform: translateY(-50%);
 }
 
-.christmas-art {
+.christmas-picture,
+.christmas-art-preview {
+  position: absolute;
+  inset: 0;
+}
+
+.christmas-art,
+.christmas-art-preview {
   width: 100%;
   height: 100%;
   max-width: none;
 }
+
+.christmas-art { opacity: 0; }
+.christmas-artwork[data-art-ready="true"] .christmas-art { opacity: 1; }
 
 /* 桌面首屏在左上保留暗部，方便在画面里同时看清标题和晚餐。 */
 .christmas-shade {
